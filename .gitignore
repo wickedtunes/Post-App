@@ -1,0 +1,4 @@
+node_modules/
+.env
+ourApp.db
+*.db

@@ -7,7 +7,7 @@ const bcrypt = require('bcrypt')
 const cookieParser = require('cookie-parser')
 const express = require ('express')
 // const { use } = require('react')
-const db = require('better-sqlite3')('ourApp.db')
+const db = require('better-sqlite3')(process.env.DATABASE_URL || ':memory:')
 db.pragma('journal_mode = WAL')
 
 // database setup here
@@ -63,7 +63,7 @@ res.locals.errors = []
 
 // try to decode incoming cookie
 try {
-    const decoded = jwt.verify(req.cookies.ourSimpleApp, process.env.JWTSECRET )
+    const decoded = jwt.verify(req.cookies.ourSimpleApp, process.env.JWT_SECRET || 'fallback-secret')
 req.user = decoded
 } catch(err) {
 req.user = false
@@ -121,7 +121,7 @@ if (!matchOrNot) {
 }
 
 // give them a cookie 
-const ourTokenValue = jwt.sign({exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24, skyColor: 'blue', userid: userInQuestion.id, username: userInQuestion.username}, process.env.JWTSECRET)
+const ourTokenValue = jwt.sign({exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24, skyColor: 'blue', userid: userInQuestion.id, username: userInQuestion.username}, process.env.JWT_SECRET || 'fallback-secret')
 
 
 res.cookie('ourSimpleApp', ourTokenValue, {
@@ -291,7 +291,7 @@ const ourUser = lookupStatement.get(result.lastInsertRowid)
 
 
 // log the user in by giving them a cookie 
-const ourTokenValue = jwt.sign({exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24, skyColor: 'blue', userid: ourUser.id, username: ourUser.username}, process.env.JWTSECRET)
+const ourTokenValue = jwt.sign({exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24, skyColor: 'blue', userid: ourUser.id, username: ourUser.username}, process.env.JWT_SECRET || 'fallback-secret')
 
 
 res.cookie('ourSimpleApp', ourTokenValue, {
@@ -305,4 +305,7 @@ res.cookie('ourSimpleApp', ourTokenValue, {
 res.redirect('/')
 
 })
-app.listen(3000)
+const PORT = process.env.PORT || 3000
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`)
+})
